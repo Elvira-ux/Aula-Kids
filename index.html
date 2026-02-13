@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Aula Kids: Misión Decimal 🚀</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;600&display=swap');
+
+        :root {
+            /* Tema Día */
+            --aula-blue: #008AC9;
+            --kids-green: #8DC63F;
+            --kids-green-dark: #6fa32d;
+            --bg-color: #f0f9ff;
+            --text-color: #37474f;
+            --container-bg: #ffffff;
+            --input-bg: #ffffff;
+            --warning: #ff9800;
+            --grid-line: #e1f5fe;
+            --keyboard-bg: #f5f5f5;
+            --keyboard-key: #ffffff;
+            --shadow: rgba(0,0,0,0.1);
+            --modal-bg: rgba(0,0,0,0.9);
+        }
+
+        /* Tema Noche */
+        [data-theme="dark"] {
+            --aula-blue: #4fc3f7;
+            --kids-green: #aed581;
+            --kids-green-dark: #7cb342;
+            --bg-color: #263238;
+            --text-color: #eceff1;
+            --container-bg: #37474f;
+            --input-bg: #455a64;
+            --warning: #ffb74d;
+            --grid-line: #455a64;
+            --keyboard-bg: #2c3e50;
+            --keyboard-key: #546e7a;
+            --shadow: rgba(0,0,0,0.4);
+            --modal-bg: rgba(0,0,0,0.95);
+        }
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-image: radial-gradient(var(--grid-line) 15%, transparent 15%);
+            background-size: 20px 20px;
+            overflow-x: hidden;
+            touch-action: manipulation;
+            transition: background-color 0.4s ease, color 0.4s ease;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--container-bg);
+            border-radius: 25px;
+            box-shadow: 0 10px 30px var(--shadow);
+            padding: 25px;
+            border-bottom: 8px solid var(--grid-line);
+            position: relative;
+            border-top: 5px solid var(--aula-blue);
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: transparent;
+            border: 2px solid var(--aula-blue);
+            color: var(--aula-blue);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 1.2em;
+            cursor: pointer;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        .theme-toggle:hover { background: var(--aula-blue); color: white; }
+
+        .logo-container { margin-bottom: 10px; margin-top: 25px; }
+        .logo-img { max-width: 180px; height: auto; display: block; margin: 0 auto; }
+        .logo-text { font-size: 2.5em; margin: 0; line-height: 1; }
+        .text-aula { color: var(--aula-blue); font-weight: 600; }
+        .text-kids { color: var(--kids-green); font-weight: 600; }
+
+        h1 { color: var(--aula-blue); margin-top: 5px; font-size: 1.6em; opacity: 0.9; }
+
+        .avatar-selector { margin: 15px 0; }
+        .avatar-btn {
+            font-size: 2.5em;
+            background: transparent;
+            border: 3px solid transparent;
+            border-radius: 50%;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: transform 0.2s;
+            padding: 5px;
+        }
+        .avatar-btn.selected {
+            border-color: var(--kids-green);
+            transform: scale(1.1);
+            background: var(--input-bg);
+            box-shadow: 0 0 15px var(--shadow);
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--input-bg);
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: var(--kids-green-dark);
+            font-size: 1.1em;
+            border: 2px solid var(--kids-green);
+            box-shadow: inset 0 2px 5px var(--shadow);
+        }
+        .level-badge { font-size: 0.7em; background: var(--warning); color: white; padding: 2px 8px; border-radius: 10px; margin-left: 5px; vertical-align: middle;}
+
+        .mode-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+        button.mode-btn {
+            background: var(--aula-blue);
+            border: none;
+            padding: 15px;
+            border-radius: 15px;
+            color: white;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Fredoka', sans-serif;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+        }
+        button.mode-btn:active { transform: translateY(3px); box-shadow: none; }
+
+        .game-area { display: none; animation: fadeIn 0.4s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .progress-container {
+            width: 100%;
+            background-color: var(--grid-line);
+            border-radius: 10px;
+            margin-bottom: 15px;
+            height: 8px;
+            overflow: hidden;
+            display: none; 
+        }
+        .progress-bar {
+            height: 100%;
+            background-color: var(--warning);
+            width: 0%;
+            transition: width 0.5s ease-out;
+        }
+
+        .question { font-size: 1.8em; margin: 15px 0; color: var(--text-color); font-weight: bold; }
+        
+        .problem-text {
+            font-size: 1em; 
+            text-align: left; 
+            background: var(--input-bg);
+            padding: 15px; 
+            border-radius: 12px;
+            line-height: 1.5;
+            border-left: 6px solid var(--aula-blue);
+            color: var(--text-color);
+            margin-bottom: 15px;
+            box-shadow: 0 2px 5px var(--shadow);
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: block;
+            margin: 0 auto 15px;
+            width: 90%;
+        }
+        
+        input[type="text"] {
+            font-size: 1.8em;
+            padding: 10px;
+            width: 100%;
+            border-radius: 12px;
+            border: 3px solid #b0bec5;
+            text-align: center;
+            font-family: 'Fredoka', sans-serif;
+            outline: none;
+            color: var(--aula-blue);
+            background: var(--input-bg);
+            transition: border-color 0.3s;
+            box-sizing: border-box;
+            font-weight: bold;
+        }
+        input:focus { border-color: var(--kids-green); }
+        
+        @keyframes shake { 0%, 100% {transform: translateX(0);} 25% {transform: translateX(-5px);} 75% {transform: translateX(5px);} }
+        .shake { animation: shake 0.3s; border-color: #ff5252 !important; }
+
+        .virtual-keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            max-width: 320px;
+            margin: 0 auto 20px;
+            background: var(--keyboard-bg);
+            padding: 15px;
+            border-radius: 20px;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .key-btn {
+            background: var(--keyboard-key);
+            border: none;
+            border-radius: 10px;
+            padding: 15px 0;
+            font-size: 1.4em;
+            color: var(--text-color);
+            box-shadow: 0 3px 0 var(--shadow);
+            cursor: pointer;
+            font-family: 'Fredoka', sans-serif;
+            transition: transform 0.1s;
+            font-weight: bold;
+        }
+        .key-btn:active { transform: translateY(3px); box-shadow: none; }
+        .key-btn.action { background: #ffcc80; color: #e65100; } 
+        .key-btn.submit { 
+            background: var(--kids-green); 
+            color: white; 
+            grid-column: span 3; 
+            margin-top: 5px; 
+            box-shadow: 0 4px 0 var(--kids-green-dark);
+        }
+        .key-btn.submit:active { box-shadow: none; transform: translateY(4px); }
+
+        .tools-row { display: flex; justify-content: center; gap: 15px; margin-top: 10px; }
+        
+        .secondary-btn {
+            background: transparent;
+            color: var(--aula-blue);
+            border: 2px solid var(--aula-blue);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 1em;
+            cursor: pointer;
+            font-family: 'Fredoka', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s;
+        }
+        .secondary-btn:hover { background: rgba(0,138,201,0.1); transform: scale(1.05); }
+
+        .hint-box {
+            display: none;
+            background: #fff8e1;
+            color: #f57f17;
+            padding: 12px;
+            border-radius: 10px;
+            margin-top: 15px;
+            font-size: 0.95em;
+            border: 2px dashed #ffe082;
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 15px;
+            display: none;
+            font-size: 1.1em;
+            animation: fadeIn 0.3s;
+        }
+        .feedback.correct { background: #e8f5e9; color: #2e7d32; border: 2px solid #a5d6a7; }
+        .feedback.wrong { background: #ffebee; color: #c62828; border: 2px solid #ef9a9a; }
+
+        /* --- CUADERNO DIGITAL PRO --- */
+        #scratchpad-container {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--modal-bg);
+            z-index: 9999;
+            display: none;
+            backdrop-filter: blur(5px);
+            animation: fadeIn 0.2s;
+        }
+        
+        .canvas-container-inner {
+            position: relative;
+            width: 90%;
+            height: 75%;
+            margin: 20px auto 10px;
+            background: #fff;
+            border-radius: 15px;
+            background-image: 
+                linear-gradient(#e1f5fe 1px, transparent 1px),
+                linear-gradient(90deg, #e1f5fe 1px, transparent 1px);
+            background-size: 25px 25px;
+            border: 4px solid #fff;
+            box-shadow: 0 0 20px rgba(255,255,255,0.2);
+            overflow: hidden;
+            cursor: crosshair;
+        }
+
+        canvas { display: block; width: 100%; height: 100%; }
+
+        .text-tool-input {
+            position: absolute;
+            background: rgba(255,255,255,0.95);
+            border: 2px solid var(--aula-blue);
+            color: var(--aula-blue);
+            font-family: 'Fredoka', sans-serif;
+            font-size: 24px;
+            font-weight: bold;
+            padding: 4px 8px;
+            z-index: 100;
+            outline: none;
+            min-width: 40px;
+            border-radius: 5px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .pad-controls {
+            width: 90%;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .tool-btn {
+            width: 50px; height: 50px;
+            border-radius: 50%;
+            border: 3px solid white;
+            background: white;
+            font-size: 1.2em;
+            cursor: pointer;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.3);
+            transition: transform 0.1s;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .tool-btn:active { transform: translateY(4px); box-shadow: none; }
+        .tool-btn.active { border-color: var(--kids-green); transform: scale(1.1); }
+
+        .tool-text { font-family: monospace; font-weight: bold; color: #333; }
+        .tool-blue { color: #008AC9; }
+        .tool-red { color: #f44336; }
+        .tool-eraser { background: #ffebee; }
+
+        .pad-action-btn {
+            padding: 10px 20px;
+            border-radius: 20px;
+            border: none;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+            font-family: 'Fredoka', sans-serif;
+        }
+        .pad-close { background: #ff5252; }
+        .pad-save { background: var(--aula-blue); }
+        .pad-clear { background: var(--warning); }
+
+        .app-footer {
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 2px dashed var(--grid-line);
+            font-size: 0.85em;
+            color: #78909c;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .contact-pill { background: var(--input-bg); padding: 5px 12px; border-radius: 15px; display: flex; align-items: center; gap: 5px; }
+
+        #nextBtn {
+            background: var(--aula-blue);
+            box-shadow: 0 5px 0 #006b9c;
+            margin-top: 15px;
+            width: 100%;
+            max-width: 300px;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 50px;
+            font-size: 1.3em;
+            cursor: pointer;
+            font-family: 'Fredoka', sans-serif;
+        }
+
+    </style>
+</head>
+<body>
+
+<!-- MODAL: CUADERNO DIGITAL -->
+<div id="scratchpad-container">
+    <div class="canvas-container-inner" id="canvasWrapper">
+        <canvas id="scratchpad"></canvas>
+    </div>
+    
+    <div class="pad-controls">
+        <button class="tool-btn tool-blue active" onclick="setTool('blue', this)" title="Bolígrafo Azul">🖊️</button>
+        <button class="tool-btn tool-red" onclick="setTool('red', this)" title="Bolígrafo Rojo">🔴</button>
+        <button class="tool-btn tool-text" onclick="setTool('text', this)" title="Escribir con Teclado">T</button>
+        <button class="tool-btn tool-eraser" onclick="setTool('eraser', this)" title="Borrador">🧼</button>
+        
+        <div style="width: 100%; height: 5px;"></div> 
+        
+        <button class="pad-action-btn pad-clear" onclick="clearCanvas()">🗑️ Todo</button>
+        <button class="pad-action-btn pad-save" onclick="downloadCanvas()">📷 Foto</button>
+        <button class="pad-action-btn pad-close" onclick="toggleScratchpad()">Listo ✅</button>
+    </div>
+</div>
+
+<div class="container">
+    <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn" title="Modo Calma">☀️</button>
+    
+    <div class="logo-container">
+        <img src="logoAulakids.png.jpg" alt="Aula Kids Logo" class="logo-img" onerror="this.style.display='none'; document.getElementById('fallback-logo').style.display='block';">
+        <div id="fallback-logo" class="logo-text" style="display:none;">
+            <span class="text-aula">Aula</span><span class="text-kids">Kids</span>
+        </div>
+    </div>
+
+    <h1>Misión Decimal</h1>
+    
+    <!-- PANTALLA 1: LOGIN -->
+    <div id="loginArea">
+        <p style="font-size: 1.3em;">¡Hola! ¿Cómo te llamas?</p>
+        
+        <div class="avatar-selector">
+            <button class="avatar-btn selected" onclick="selectAvatar('👦🏽')">👦🏽</button>
+            <button class="avatar-btn" onclick="selectAvatar('👧🏽')">👧🏽</button>
+        </div>
+
+        <div class="input-wrapper">
+            <input type="text" id="playerName" placeholder="Tu nombre aquí" onkeyup="if(event.key==='Enter') startGame()">
+        </div>
+        <br>
+        <button class="action-btn" onclick="startGame()">¡Empezar a Jugar!</button>
+        <p style="font-size: 0.8em; color: #999; margin-top: 15px;">*Tu progreso se guarda automáticamente</p>
+    </div>
+
+    <!-- PANTALLA 2: MENÚ -->
+    <div id="menuArea" style="display:none;">
+        <div class="score-board">
+            <div style="text-align: left;">
+                <span id="playerAvatarDisplay" style="font-size:1.5em;">👦🏽</span>
+                <span id="displayPlayerName">Jugador</span>
+                <div id="levelBadge" class="level-badge">Novato</div>
+            </div>
+            <div style="text-align: right;">
+                <div>🔥 <span id="streak">0</span></div>
+                <div>⭐ <span id="score">0</span></div>
+            </div>
+        </div>
+        
+        <p style="font-size: 1.2em;">Elige tu entrenamiento:</p>
+        <div class="mode-selector">
+            <button class="mode-btn" onclick="setMode('compare')">📏 Comparar</button>
+            <button class="mode-btn" onclick="setMode('round')">🔄 Redondear</button>
+            <button class="mode-btn" onclick="setMode('addsub')">➕ Suma/Resta</button>
+            <button class="mode-btn" onclick="setMode('mult')">✖️ Multiplicar</button>
+            <button class="mode-btn" onclick="setMode('div')">➗ División</button>
+            <button class="mode-btn" onclick="setMode('problem')">🧠 Problemas</button>
+        </div>
+        <button class="back-btn" onclick="resetProgress()" style="color: #ef5350; font-size: 0.8em;">⚠️ Borrar mi progreso</button>
+    </div>
+
+    <!-- PANTALLA 3: JUEGO -->
+    <div id="gameArea" class="game-area">
+        <div id="progressContainer" class="progress-container">
+            <div id="progressBar" class="progress-bar"></div>
+        </div>
+
+        <h3 id="qType" style="margin-top:0; color:var(--aula-blue);">Pregunta</h3>
+        <div id="questionText" class="question">...</div>
+        
+        <!-- Input Readonly para usar el teclado virtual, pero JS permite teclado físico -->
+        <div class="input-wrapper">
+            <input type="text" id="userAnswer" placeholder="Respuesta..." readonly>
+        </div>
+        
+        <!-- Teclado Numérico Virtual -->
+        <div class="virtual-keypad" id="keypad">
+            <button class="key-btn" onclick="typeKey('7')">7</button>
+            <button class="key-btn" onclick="typeKey('8')">8</button>
+            <button class="key-btn" onclick="typeKey('9')">9</button>
+            <button class="key-btn" onclick="typeKey('4')">4</button>
+            <button class="key-btn" onclick="typeKey('5')">5</button>
+            <button class="key-btn" onclick="typeKey('6')">6</button>
+            <button class="key-btn" onclick="typeKey('1')">1</button>
+            <button class="key-btn" onclick="typeKey('2')">2</button>
+            <button class="key-btn" onclick="typeKey('3')">3</button>
+            <button class="key-btn" onclick="typeKey('.')">.</button>
+            <button class="key-btn" onclick="typeKey('0')">0</button>
+            <button class="key-btn action" onclick="typeKey('back')">⌫</button>
+            <button id="checkBtn" class="key-btn submit" onclick="checkAnswer()">¡Comprobar!</button>
+        </div>
+
+        <div class="tools-row">
+            <button type="button" class="secondary-btn" onclick="toggleScratchpad()">✏️ Cuaderno</button>
+            <button type="button" class="secondary-btn" id="hintBtn" onclick="showHint()">💡 Pista</button>
+        </div>
+        
+        <div id="hintBox" class="hint-box"></div>
+
+        <button id="nextBtn" style="display:none;" onclick="nextQuestion()">Siguiente ➡</button>
+        
+        <div id="feedback" class="feedback"></div>
+        <br>
+        <button class="back-btn" onclick="showMenu()">⬅ Volver al menú</button>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="app-footer">
+        <div class="contact-pill">📧 aulakids513@gmail.com</div>
+        <div class="contact-pill">📞 602 02 61 19</div>
+    </div>
+</div>
+
+<script>
+    const bookExercises = {
+        compare: [
+            { q: "3.15 vs 3.146", a: 3.15, text: "A) 3.15<br>B) 3.146", exp: "Igualamos decimales: 3.150 vs 3.146. ¡Gana 3.150!" },
+            { q: "0.202 vs 0.3", a: 0.3, text: "A) 0.202<br>B) 0.3", exp: "Parece que gana el largo, pero... 0.3 = 0.300. ¡300 es mayor que 202!" },
+            { q: "30.47 vs 3.47", a: 30.47, text: "A) 30.47<br>B) 3.47", exp: "¡Mira primero la parte entera! 30 es mucho mayor que 3." },
+            { q: "150.5 vs 150.45", a: 150.5, text: "A) 150.5<br>B) 150.45", exp: "Añade un cero: 150.50 vs 150.45. ¡50 gana a 45!" },
+            { q: "25 vs 25.0", a: "IGUAL", alt: [25], text: "A) 25<br>B) 25.0<br>(Escribe el mayor o 'IGUAL')", exp: "El cero a la derecha en los decimales no cambia el valor." },
+            { q: "0.508 vs 0.58", a: 0.58, text: "A) 0.508<br>B) 0.58", exp: "0.58 = 0.580. ¡580 es mayor que 508!" },
+            { q: "7.05 vs 7.050", a: "IGUAL", alt: [7.05, 7.050], text: "A) 7.05<br>B) 7.050", exp: "Añadir un cero al final no cambia el valor." },
+            { q: "12.4 vs 12.39", a: 12.4, text: "A) 12.4<br>B) 12.39", exp: "12.4 = 12.40. ¡40 gana a 39!" },
+            { q: "3.009 vs 3.09", a: 3.09, text: "A) 3.009<br>B) 3.09", exp: "3.09 = 3.090. ¡90 es mayor que 9!" },
+            { q: "5.65 vs 5.610", a: 5.65, text: "A) 5.65<br>B) 5.610", exp: "5.65 = 5.650. ¡650 es mayor que 610!" },
+            { q: "0.009 vs 0.4", a: 0.4, text: "A) 0.009<br>B) 0.4", exp: "0.4 = 0.400. ¡400 es mayor que 9!" },
+            { q: "15.1 vs 15.12", a: 15.12, text: "A) 15.1<br>B) 15.12", exp: "15.1 = 15.10. ¡12 gana a 10!" },
+            { q: "0.5 vs 0.2", a: 0.5, text: "A) 0.5<br>B) 0.2", exp: "5 décimas es mayor que 2 décimas." }
+        ],
+        round: [
+            { target: "unidad", n: 31.83, a: 32, exp: "Miramos la décima (8). Como es >= 5, sumamos 1 al 31." },
+            { target: "décima", n: 51.827, a: 51.8, exp: "Miramos la centésima (2). Es < 5, se queda igual." },
+            { target: "centésima", n: 59.296, a: 59.30, exp: "¡Cuidado con el 9! El 6 hace subir al 9 -> 10. Ponemos 0 y llevamos 1." },
+            { target: "unidad", n: 11.206, a: 11, exp: "La décima es 2 (menor que 5). Se queda en 11." },
+            { target: "unidad", n: 9.85, a: 10, exp: "La décima es 8. Sumamos 1 al 9 y da 10." },
+            { target: "décima", n: 48.736, a: 48.7, exp: "La centésima es 3 (<5). Se queda en 48.7" },
+            { target: "centésima", n: 48.736, a: 48.74, exp: "La milésima es 6 (>=5). Subimos el 3 a 4." },
+            { target: "unidad", n: 48.736, a: 49, exp: "La décima es 7 (>=5). Subimos el 48 a 49." },
+            { target: "centésima", n: 13.995, a: 14.00, exp: "¡Efecto Dominó! El 5 sube al 9 -> 10. El otro 9 sube -> 10. ¡Sube la unidad!" },
+            { target: "centésima", n: 7.104, a: 7.10, exp: "La milésima es 4 (<5). Se queda en 7.10" },
+            { target: "unidad", n: 8.2, a: 8, exp: "La décima es 2 (<5). Se queda en 8." },
+            { target: "unidad", n: 9.7, a: 10, exp: "La décima es 7 (>=5). Sube a 10." },
+            { target: "unidad", n: 0.5, a: 1, exp: "La décima es 5 (>=5). Sube a 1." },
+            { target: "unidad", n: 15.3, a: 15, exp: "La décima es 3 (<5). Se queda en 15." }
+        ],
+        addsub: [
+            { op: "sum", n1: 271.438, n2: 86.9, a: 358.338, exp: "Alinea: 271.438 + 86.900" },
+            { op: "sum", n1: 12.7, n2: 8.471, n3: 125.46, a: 146.631, exp: "Suma de tres pisos. Rellena huecos con ceros." },
+            { op: "sub", n1: 97.5, n2: 21.275, a: 76.225, exp: "¡Pon dos ceros arriba! 97.500 - 21.275" },
+            { op: "sub", n1: 124.6, n2: 72.853, a: 51.747, exp: "Rellena: 124.600 - 72.853" },
+            { op: "sum", n1: 21.275, n2: 97.5, a: 118.775, exp: "Alineando comas sale perfecto." },
+            { op: "sum", n1: 24.58, n2: 7.094, n3: 125.6, a: 157.274, exp: "Alinea las comas y suma con calma." },
+            { op: "sub", n1: 80.3, n2: 19.875, a: 60.425, exp: "Importante: 80.300 - 19.875" },
+            { op: "sum", n1: 7.65, n2: 13.45, a: 21.1, exp: "7.65 + 13.45 = 21.10 = 21.1" },
+            { op: "sum", n1: 753.38, n2: 567.75, a: 1321.13, exp: "¡Cuidado con las llevadas!" },
+            { op: "sub", n1: 94.34, n2: 89.25, a: 5.09, exp: "Resta con cuidado." },
+            { op: "sub", n1: 265.12, n2: 98.24, a: 166.88, exp: "Pide prestado si lo necesitas." }
+        ],
+        mult: [
+            { n1: 12.8, n2: 3.5, a: 44.8, exp: "128 x 35 = 4480. Dos decimales -> 44.80" },
+            { n1: 4.87, n2: 20.3, a: 98.861, exp: "Tres decimales en total en la respuesta." },
+            { n1: 0.128, n2: 3.5, a: 0.448, exp: "4 decimales en total. Mueve la coma 4 veces." },
+            { n1: 8.35, n2: 40.6, a: 339.01, exp: "Multiplica normal y cuenta 3 decimales." },
+            { n1: 35, n2: 0.128, a: 4.48, exp: "El orden no altera el producto." },
+            { n1: 6.4, n2: 0.35, a: 2.24, exp: "64 x 35 = 2240. 3 decimales -> 2.240" },
+            { n1: 0.075, n2: 12.8, a: 0.96, exp: "75 x 128 = 9600. 4 decimales -> 0.9600" },
+            { n1: 34.22, n2: 1.2, a: 41.064, exp: "3422 x 12 = 41064. 3 decimales -> 41.064" },
+            { n1: 632.43, n2: 0.14, a: 88.5402, exp: "63243 x 14 = 885402. 4 decimales -> 88.5402" }
+        ],
+        div: [
+            { n1: 36.72, n2: 12, a: 3.06, exp: "División normal. Baja la coma al cociente cuando bajes el 7." },
+            { n1: 94.80, n2: 24, a: 3.95, exp: "Sigue dividiendo hasta resto cero." },
+            { n1: 65.70, n2: 1.46, a: 45, exp: "¡Quita la coma! Multiplica x100 -> 6570 : 146" },
+            { n1: 32.76, n2: 0.6, a: 54.6, exp: "Multiplica x10 -> 327.6 : 6" },
+            { n1: 13, n2: 4, a: 3.25, exp: "Saca decimales hasta que el resto sea 0." },
+            { n1: 94.5, n2: 12, a: 7.875, alt: [7.88, 7.87], exp: "94.5 : 12 = 7.875 (Si te piden redondear a 2 decimales: 7.88)" },
+            { n1: 12.75, n2: 3.75, a: 3.4, exp: "Quita comas (x100): 1275 : 375 = 3.4" },
+            { n1: 3.2, n2: 0.05, a: 64, exp: "Quita comas (x100): 320 : 5 = 64" },
+            { n1: 6.39, n2: 0.9, a: 7.1, exp: "Quita comas (x100 o x10): 63.9 : 9 = 7.1" },
+            { n1: 4.5, n2: 0.75, a: 6, exp: "Quita comas (x100): 450 : 75 = 6" }
+        ],
+        problem: [
+            { text: "🥬 <strong>Espinacas (Del libro):</strong> 1 kg vale 1.14 €. ¿Cuánto cuestan 12.5 kg?", a: 14.25, exp: "Multiplicamos 1.14 x 12.5 = 14.250 -> 14.25 €" },
+            { text: "✈️ <strong>Millas (Del libro):</strong> 1 milla = 1.609 km. ¿Cuántos km son 750 millas?", a: 1206.75, exp: "1.609 x 750 = 1206.75 km" },
+            { text: "🎀 <strong>Lazos (Del libro):</strong> Tienes 150.5 m de cinta. Cada lazo usa 0.25 m. ¿Cuántos lazos?", a: 602, exp: "Dividimos: 150.5 : 0.25 -> 15050 : 25 = 602" },
+            { text: "🍬 <strong>Caramelos (Del libro):</strong> Un caramelo vale 0.15 €. ¿Cuánto valen 200?", a: 30, exp: "0.15 x 200 = 30.00 €" },
+            { text: "🧵 <strong>Tela (Del libro):</strong> 7.5 m cuestan 33.75 €. ¿Cuánto vale 1 metro?", a: 4.5, exp: "Repartir precio entre metros: 33.75 : 7.5 -> 337.5 : 75 = 4.5 €" },
+            { text: "🥛 <strong>Leche (Simulacro):</strong> 1 litro vale 1.18 €. ¿Cuánto cuestan 2.5 L?", a: 2.95, exp: "1.18 x 2.5 = 2.95 €" },
+            { text: "🧃 <strong>Zumo (Simulacro):</strong> Tienes 3.6 L y botellas de 0.45 L. ¿Cuántas llenas?", a: 8, exp: "3.6 : 0.45 -> 360 : 45 = 8 botellas" }
+        ]
+    };
+
+    let playerName = "";
+    let playerAvatar = "👦🏽";
+    let currentMode = '';
+    let bookIndex = { compare: 0, round: 0, addsub: 0, mult: 0, div: 0, problem: 0 };
+    let currentSolution = 0;
+    let currentAltAnswers = []; 
+    let currentExplanation = '';
+    let streak = 0;
+    let score = 0;
+    let isBookExercise = false;
+    let theme = 'light';
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playSound(type) {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        if (type === 'correct') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(500, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(1000, audioCtx.currentTime + 0.1);
+            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+        } else if (type === 'wrong') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+            osc.frequency.linearRampToValueAtTime(100, audioCtx.currentTime + 0.3);
+            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gainNode.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+        }
+    }
+
+    // --- LOGICA ---
+    document.addEventListener('DOMContentLoaded', () => {
+        init();
+    });
+
+    function init() {
+        const savedData = localStorage.getItem('misionDecimalData');
+        if (savedData) {
+            const data = JSON.parse(savedData);
+            playerName = data.name || "";
+            playerAvatar = data.avatar || "👦🏽";
+            score = data.score || 0;
+            streak = data.streak || 0;
+            if (data.bookIndex) bookIndex = data.bookIndex;
+            if (data.theme) {
+                theme = data.theme;
+                document.body.setAttribute('data-theme', theme);
+                const themeBtn = document.getElementById('themeBtn');
+                if(themeBtn) themeBtn.innerText = theme === 'light' ? '☀️' : '🌙';
+            }
+            if (playerName) { showMenu(); updateUI(); }
+        }
+        window.addEventListener('resize', resizeCanvas);
+    }
+
+    function saveData() {
+        const data = { name: playerName, avatar: playerAvatar, score: score, streak: streak, bookIndex: bookIndex, theme: theme };
+        localStorage.setItem('misionDecimalData', JSON.stringify(data));
+    }
+
+    function toggleTheme() {
+        theme = theme === 'light' ? 'dark' : 'light';
+        document.body.setAttribute('data-theme', theme);
+        const themeBtn = document.getElementById('themeBtn');
+        if(themeBtn) themeBtn.innerText = theme === 'light' ? '☀️' : '🌙';
+        saveData();
+    }
+
+    function resetProgress() {
+        if(confirm("¿Seguro que quieres borrar todo tu progreso?")) {
+            localStorage.removeItem('misionDecimalData');
+            location.reload();
+        }
+    }
+
+    function selectAvatar(avatar) {
+        playerAvatar = avatar;
+        document.querySelectorAll('.avatar-btn').forEach(btn => {
+            btn.classList.remove('selected');
+            if(btn.innerText === avatar) btn.classList.add('selected');
+        });
+    }
+
+    function startGame() {
+        let input = document.getElementById("playerName").value;
+        if(input.trim() === "") { 
+            document.getElementById("playerName").classList.add('shake');
+            setTimeout(()=>document.getElementById("playerName").classList.remove('shake'), 500);
+            return; 
+        }
+        playerName = input;
+        saveData();
+        showMenu();
+        updateUI();
+    }
+
+    function updateUI() {
+        const nameEl = document.getElementById("displayPlayerName");
+        if (nameEl) nameEl.innerText = playerName;
+        
+        const avatarEl = document.getElementById("playerAvatarDisplay");
+        if (avatarEl) avatarEl.innerText = playerAvatar;
+        
+        const streakEl = document.getElementById('streak');
+        if (streakEl) streakEl.innerText = streak;
+        
+        const scoreEl = document.getElementById('score');
+        if (scoreEl) scoreEl.innerText = score;
+        
+        const mascotEl = document.querySelector('.mascot');
+        if (mascotEl) mascotEl.innerText = playerAvatar;
+        
+        let level = "Novato";
+        if(score > 100) level = "Aprendiz";
+        if(score > 300) level = "Experto";
+        if(score > 500) level = "Maestro";
+        if(score > 1000) level = "Leyenda";
+        
+        const levelEl = document.getElementById('levelBadge');
+        if (levelEl) levelEl.innerText = level;
+    }
+
+    function showMenu() {
+        document.getElementById('loginArea').style.display = 'none';
+        document.getElementById('gameArea').style.display = 'none';
+        document.getElementById('menuArea').style.display = 'block';
+        updateUI();
+    }
+
+    function setMode(mode) {
+        currentMode = mode;
+        document.getElementById('menuArea').style.display = 'none';
+        document.getElementById('gameArea').style.display = 'block';
+        nextQuestion();
+    }
+
+    function typeKey(key) {
+        let input = document.getElementById('userAnswer');
+        if (key === 'back') {
+            input.value = input.value.slice(0, -1);
+        } else {
+            if(currentSolution === "IGUAL" && key !== '.') {
+                 input.value += key;
+            } else {
+                input.value += key;
+            }
+        }
+    }
+
+    function nextQuestion() {
+        document.getElementById('feedback').style.display = 'none';
+        document.getElementById('nextBtn').style.display = 'none';
+        document.getElementById('checkBtn').style.display = 'block'; 
+        document.querySelector('.virtual-keypad').style.display = 'grid'; 
+        document.getElementById('hintBox').style.display = 'none';
+        document.getElementById('hintBtn').style.display = 'inline-block';
+        
+        let input = document.getElementById('userAnswer');
+        input.value = '';
+        currentAltAnswers = []; 
+
+        if (bookIndex[currentMode] < bookExercises[currentMode].length) {
+            isBookExercise = true;
+            loadBookExercise();
+            document.getElementById('progressContainer').style.display = 'block';
+            let pct = (bookIndex[currentMode] / bookExercises[currentMode].length) * 100;
+            document.getElementById('progressBar').style.width = pct + '%';
+        } else {
+            isBookExercise = false;
+            document.getElementById('progressContainer').style.display = 'none';
+            switch(currentMode) {
+                case 'compare': generateCompare(); break;
+                case 'round': generateRound(); break;
+                case 'addsub': generateAddSub(); break;
+                case 'mult': generateMult(); break;
+                case 'div': generateDiv(); break;
+                case 'problem': generateProblem(); break;
+            }
+        }
+    }
+
+    function loadBookExercise() {
+        let ex = bookExercises[currentMode][bookIndex[currentMode]];
+        let current = bookIndex[currentMode] + 1;
+        document.getElementById('qType').innerHTML = `📖 Libro <span class="badge-book">${current}/${bookExercises[currentMode].length}</span>`;
+        currentSolution = ex.a;
+        currentAltAnswers = ex.alt || []; 
+        currentExplanation = ex.exp;
+        
+        if (currentMode === 'compare') document.getElementById('questionText').innerHTML = ex.text;
+        else if (currentMode === 'problem') document.getElementById('questionText').innerHTML = `<div class="problem-text">${ex.text}</div>`;
+        else if (currentMode === 'round') {
+             document.getElementById('qType').innerHTML += `<br><span style='font-size:0.6em'>Redondea a la <strong>${ex.target.toUpperCase()}</strong></span>`;
+             document.getElementById('questionText').innerText = ex.n;
+        } else if (currentMode === 'addsub') {
+             let sign = ex.op === 'sum' ? '+' : '-';
+             let text = `${ex.n1} ${sign} ${ex.n2}`;
+             if(ex.n3) text += ` ${sign} ${ex.n3}`;
+             document.getElementById('questionText').innerText = text;
+        } else if (currentMode === 'mult') document.getElementById('questionText').innerText = `${ex.n1} × ${ex.n2}`;
+        else if (currentMode === 'div') document.getElementById('questionText').innerText = `${ex.n1} ÷ ${ex.n2}`;
+    }
+
+    function getRandom(min, max, decimals = 0) {
+        return parseFloat((Math.random() * (max - min) + min).toFixed(decimals));
+    }
+    
+    function generateCompare() {
+        document.getElementById('qType').innerText = "♾️ Comparación Infinita";
+        let trap = Math.random() > 0.5; let n1, n2;
+        if(trap) { n1 = getRandom(0, 0.9, 1); n2 = getRandom(n1 - 0.1, n1 + 0.1, 2); if(n1===n2) n2+=0.01; } 
+        else { n1 = getRandom(1, 10, 3); n2 = getRandom(1, 10, 3); }
+        document.getElementById('questionText').innerHTML = `<div style="display:flex; justify-content:center; gap:30px;"><span>A) ${n1}</span><span>B) ${n2}</span></div>`;
+        currentSolution = (n1 > n2) ? n1 : n2;
+        currentExplanation = `Iguala decimales y compara.`;
+    }
+    function generateRound() {
+        document.getElementById('qType').innerText = "♾️ Redondeo Infinito";
+        let n1 = getRandom(10, 99, 3);
+        let target = Math.random() > 0.5 ? 'décima' : 'unidad';
+        if (target === 'décima') { document.getElementById('qType').innerText += " (A la DÉCIMA)"; currentSolution = Math.round(n1 * 10) / 10; } 
+        else { document.getElementById('qType').innerText += " (A la UNIDAD)"; currentSolution = Math.round(n1); }
+        document.getElementById('questionText').innerText = n1;
+        currentExplanation = "Aplica la regla del 5.";
+    }
+    function generateAddSub() {
+        document.getElementById('qType').innerText = "♾️ Suma/Resta Infinita";
+        let isSum = Math.random() > 0.5; let n1 = getRandom(10, 100, 2); let n2 = getRandom(1, 50, 3);
+        if(isSum) { document.getElementById('questionText').innerText = `${n1} + ${n2}`; currentSolution = parseFloat((n1+n2).toFixed(3)); currentExplanation = "Alinea las comas."; }
+        else { if(n2>n1){let t=n1;n1=n2;n2=t;} document.getElementById('questionText').innerText = `${n1} - ${n2}`; currentSolution = parseFloat((n1-n2).toFixed(3)); currentExplanation = "Cuidado con los ceros invisibles."; }
+    }
+    function generateMult() {
+        document.getElementById('qType').innerText = "♾️ Multiplicación Infinita";
+        let n1 = getRandom(1, 15, 1); let n2 = getRandom(1, 9, 1);
+        document.getElementById('questionText').innerText = `${n1} × ${n2}`;
+        currentSolution = parseFloat((n1 * n2).toFixed(4));
+        currentExplanation = "Cuenta los decimales totales.";
+    }
+    function generateDiv() {
+        document.getElementById('qType').innerText = "♾️ División Infinita";
+        let div = getRandom(2, 8, 0); let quot = getRandom(2, 12, 1);
+        let n2 = div/10; let n1 = parseFloat((quot * n2).toFixed(2));
+        document.getElementById('questionText').innerText = `${n1} ÷ ${n2}`;
+        currentSolution = quot;
+        currentExplanation = "Quita la coma del divisor x10.";
+    }
+    function generateProblem() {
+        document.getElementById('qType').innerText = "♾️ Problema Aleatorio";
+        let s = [{t:"Manzanas a {n1}€. Compras {n2}kg.", op:(a,b)=>a*b}, {t:"Cinta de {n1}m. Cortas {n2}m.", op:(a,b)=>a-b}];
+        let sc = s[Math.floor(Math.random()*s.length)];
+        let n1 = getRandom(2,10,2); let n2 = getRandom(1,5,1);
+        currentSolution = parseFloat(sc.op(n1,n2).toFixed(2));
+        document.getElementById('questionText').innerHTML = `<div class="problem-text">${sc.t.replace("{n1}",n1).replace("{n2}",n2)}</div>`;
+        currentExplanation = "Lee bien la operación.";
+    }
+
+    function showHint() {
+        document.getElementById('hintBox').innerText = currentExplanation ? "Pista: " + currentExplanation : "Revisa la operación.";
+        document.getElementById('hintBox').style.display = 'block';
+        document.getElementById('hintBtn').style.display = 'none';
+    }
+
+    function checkAnswer() {
+        let userInput = document.getElementById('userAnswer');
+        // Check if element exists before accessing value
+        if (!userInput) return; 
+        
+        let userVal = userInput.value.trim().replace(',', '.');
+        if(userVal === "") { 
+            userInput.classList.add('shake'); 
+            setTimeout(()=>userInput.classList.remove('shake'), 500); 
+            return; 
+        }
+
+        // Logic for IGUAL check via keypad numbers is tough, fallback to simple number check mostly
+        let isCorrect = false;
+        if (currentSolution === "IGUAL") {
+            if (userVal.toUpperCase() === "IGUAL") {
+                isCorrect = true;
+            } else if (currentAltAnswers.length > 0) {
+                let userNum = parseFloat(userVal);
+                if (!isNaN(userNum)) {
+                    if (currentAltAnswers.some(ans => Math.abs(userNum - ans) < 0.001)) {
+                        isCorrect = true;
+                    }
+                }
+            }
+        } else {
+            let n = parseFloat(userVal);
+            if (!isNaN(n) && (Math.abs(n - currentSolution) < 0.001 || (currentAltAnswers.length && currentAltAnswers.some(a=>Math.abs(n-a)<0.001)))) isCorrect = true;
+        }
+
+        let fb = document.getElementById('feedback');
+        let mascot = document.querySelector('.mascot');
+
+        if (isCorrect) {
+            playSound('correct'); 
+            if (fb) { 
+                fb.className = "feedback correct"; 
+                // Check if finished book section
+                if (isBookExercise && bookIndex[currentMode] === bookExercises[currentMode].length - 1) {
+                    fb.innerHTML = "<strong>¡CORRECTO! 🎉</strong><br>¡Has completado el Nivel Libro de esta sección!";
+                } else {
+                    fb.innerHTML = "<strong>¡CORRECTO! 🎉</strong><br>" + currentExplanation; 
+                }
+            }
+            streak++; 
+            score += 10 + (streak * 2);
+            if (mascot) mascot.innerHTML = "😎";
+            
+            if (isBookExercise) {
+                bookIndex[currentMode]++;
+            }
+            saveData();
+        } else {
+            playSound('wrong'); 
+            if (fb) { 
+                fb.className = "feedback wrong"; 
+                fb.innerHTML = `<strong>¡Casi! 😅</strong><br>Solución: <strong>${currentSolution}</strong><br><hr>${currentExplanation}`; 
+            }
+            streak = 0;
+            if (mascot) mascot.innerHTML = "🤔";
+            saveData();
+        }
+        
+        updateUI();
+        if (fb) fb.style.display = 'block';
+        
+        let nextBtn = document.getElementById('nextBtn');
+        let checkBtn = document.getElementById('checkBtn');
+        let hintBtn = document.getElementById('hintBtn');
+        let hintBox = document.getElementById('hintBox');
+
+        if (nextBtn) nextBtn.style.display = 'inline-block';
+        if (checkBtn) checkBtn.style.display = 'none';
+        if (userInput) userInput.disabled = true;
+        if (hintBtn) hintBtn.style.display = 'none'; 
+        if (hintBox) hintBox.style.display = 'none';
+        
+        // Hide keypad if interacting via touch/click
+        let keypad = document.querySelector('.virtual-keypad');
+        if (keypad) keypad.style.display = 'none'; 
+
+        setTimeout(() => {
+            let m = document.querySelector('.mascot');
+            if (m) m.innerHTML = playerAvatar;
+        }, 2000);
+    }
+    
+    // --- SOPORTE TECLADO FÍSICO ---
+    document.addEventListener('keydown', function(event) {
+        if(document.getElementById('gameArea').style.display === 'none') return;
+        
+        const key = event.key;
+        if(/[0-9.]/.test(key)) {
+            typeKey(key);
+        } else if(key === 'Backspace') {
+            typeKey('back');
+        } else if(key === 'Enter') {
+            if(document.getElementById('checkBtn').style.display !== 'none') {
+                checkAnswer();
+            } else if(document.getElementById('nextBtn').style.display !== 'none') {
+                nextQuestion();
+            }
+        }
+    });
+
+    // --- PIZARRA DIGITAL MEJORADA ---
+    const canvas = document.getElementById('scratchpad');
+    const ctx = canvas.getContext('2d');
+    let painting = false;
+    let currentColor = '#008AC9';
+    let currentLineWidth = 3;
+    let currentTool = 'blue';
+
+    function resizeCanvas() {
+        const wrapper = document.getElementById('canvasWrapper');
+        canvas.width = wrapper.offsetWidth;
+        canvas.height = wrapper.offsetHeight;
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        updateContext();
+    }
+
+    function toggleScratchpad() {
+        const container = document.getElementById('scratchpad-container');
+        if (container.style.display === 'block') {
+            container.style.display = 'none';
+        } else {
+            container.style.display = 'block';
+            setTimeout(resizeCanvas, 10);
+        }
+    }
+
+    function setTool(tool, btn) {
+        document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentTool = tool;
+        if (tool === 'blue') { currentColor = '#008AC9'; currentLineWidth = 3; ctx.globalCompositeOperation = 'source-over'; }
+        else if (tool === 'red') { currentColor = '#f44336'; currentLineWidth = 3; ctx.globalCompositeOperation = 'source-over'; }
+        else if (tool === 'eraser') { currentLineWidth = 20; ctx.globalCompositeOperation = 'destination-out'; }
+        updateContext();
+    }
+
+    function updateContext() { ctx.strokeStyle = currentColor; ctx.lineWidth = currentLineWidth; }
+
+    function startPosition(e) {
+        let clientX = e.clientX;
+        let clientY = e.clientY;
+        if(e.touches && e.touches.length > 0) {
+            clientX = e.touches[0].clientX;
+            clientY = e.touches[0].clientY;
+        }
+
+        if (currentTool === 'text') { 
+            if (document.querySelector('.canvas-input')) return;
+            const rect = canvas.getBoundingClientRect();
+            createTextInput(clientX - rect.left, clientY - rect.top); 
+            return; 
+        }
+        
+        if(e.type === 'touchstart') e.preventDefault();
+        painting = true; draw(e); 
+    }
+    
+    function endPosition() { painting = false; ctx.beginPath(); }
+    
+    function draw(e) {
+        if (!painting) return;
+        if (e.type === 'touchmove') e.preventDefault();
+        let clientX = e.clientX || e.touches[0].clientX;
+        let clientY = e.clientY || e.touches[0].clientY;
+        const rect = canvas.getBoundingClientRect();
+        ctx.lineTo(clientX - rect.left, clientY - rect.top);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(clientX - rect.left, clientY - rect.top);
+    }
+
+    function createTextInput(x, y) {
+        let input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'text-tool-input';
+        input.style.left = x + 'px';
+        input.style.top = y + 'px';
+        // Bounds checking
+        if (x > canvas.width - 60) input.style.left = (canvas.width - 70) + 'px';
+        
+        document.getElementById('canvasWrapper').appendChild(input);
+        setTimeout(() => input.focus(), 10);
+
+        input.onblur = function() { 
+            if (this.value) {
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.font = 'bold 24px Fredoka, sans-serif'; 
+                ctx.fillStyle = '#008AC9';
+                ctx.fillText(this.value, parseInt(this.style.left) + 5, parseInt(this.style.top) + 22); 
+            }
+            this.remove(); 
+        };
+        input.onkeydown = function(e) { if(e.key === 'Enter') this.blur(); };
+    }
+
+    function clearCanvas() { ctx.clearRect(0, 0, canvas.width, canvas.height); }
+    
+    function downloadCanvas() {
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = canvas.width; tempCanvas.height = canvas.height;
+        const tCtx = tempCanvas.getContext('2d');
+        tCtx.fillStyle = '#ffffff'; 
+        tCtx.fillRect(0,0, tempCanvas.width, tempCanvas.height);
+        tCtx.drawImage(canvas, 0, 0);
+        const link = document.createElement('a');
+        link.download = 'mi_pizarra_aulakids.png';
+        link.href = tempCanvas.toDataURL();
+        link.click();
+    }
+
+    canvas.addEventListener('mousedown', startPosition);
+    canvas.addEventListener('mouseup', endPosition);
+    canvas.addEventListener('mousemove', draw);
+    canvas.addEventListener('mouseleave', endPosition);
+    canvas.addEventListener('touchstart', startPosition, {passive: false});
+    canvas.addEventListener('touchend', endPosition, {passive: false});
+    canvas.addEventListener('touchmove', draw, {passive: false});
+
+</script>
+
+</body>
+</html>
